@@ -91,3 +91,18 @@ test("TC5 - Autentificare validă cu locatori după etichetă", async ({ page })
   await expect(mesajj).toHaveText("Autentificare reușită. Te redirecționăm...");
 
 });
+
+test("TC6 - Autentificare cu email inexistent", async ({ page }) => {
+  // preconditii: pagina de login e deschisa (in beforeEach)
+  await page.goto(LOGIN_URL);
+
+  // Pasi
+  await page.locator("#emailField").fill("alt@meridian.ro");
+  await page.locator("#passwordField").fill("Parola123");
+  await page.getByRole("button", { name: "Autentificare" }).click();
+
+  // Rezultat asteptat
+  await expect(page.locator('#message')).toContainText('Cont inexistent.');
+
+});
+
