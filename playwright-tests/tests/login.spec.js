@@ -112,6 +112,31 @@ test("TC6 - Autentificare cu email inexistent", async ({ page }) => {
 
 });
 
+// TC7 - același test, cu date diferite
+const date = [
+  { email: "nimeni@meridian.ro",    parola: "Parola123", mesaj: "Cont inexistent.",        bug: null },
+  { email: "client@meridian.ro",    parola: "",          mesaj: "Parola este obligatorie.", bug: 1 },
+  { email: "client@meridian.ro'--", parola: "abc123",    mesaj: "Cont inexistent.",        bug: 4 },
+];
+
+for (const rand of date) {
+  test(`TC7 - login invalid cu ${rand.email} / ${rand.parola}`, async ({ page }) => {
+
+    test.fail(rand.bug !== null, `bug ${rand.bug}`);
+    //pasi 
+    await login(page, rand.email, rand.parola);
+
+
+    // rezultat asteptat
+    await expect(page.locator('#message')).toHaveText(rand.mesaj);
+    await expect(page.locator('#message')).toHaveClass(/error/);
+
+  })
+};
+
+
+
+
 });
 
 

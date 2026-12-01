@@ -10,5 +10,6 @@ module.exports = defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     launchOptions: fs.existsSync(BRAVE) ? { executablePath: BRAVE } : {},
+    screenshot: "only-on-failure",
   },
 });
