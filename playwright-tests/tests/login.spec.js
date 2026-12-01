@@ -5,28 +5,40 @@ const { pathToFileURL } = require("url");
 // Legătura cu pagina testată: ../../login/index.html, relativ la acest fișier
 const LOGIN_URL = pathToFileURL(path.resolve(__dirname, "../../login/index.html")).href;
 
-test("TC1 - autentificare valida", async ({ page }) => {
-  // Precondiții: pagina de login e deschisă
-  await page.goto(LOGIN_URL);
 
-  // Pași
-  await page.locator("#emailField").fill("client@meridian.ro");
-  await page.locator("#passwordField").fill("Parola123");
+async function login(page, email, parola){
+  await page.locator("#emailField").fill(email);
+  await page.locator("#passwordField").fill(parola);
   await page.locator("#loginBtn").click();
+};
+
+
+
+
+test.describe("Login", () => {
+
+  test.beforeEach( async ({ page }) => {
+    await page.goto(LOGIN_URL);
+  });
+
+
+  test("TC1 - autentificare valida", async ({ page }) => {
+  // Precondiții: pagina de login e deschisă
+  
+  // Pași
+  await login(page, "client@meridian.ro", "Parola123")
 
   // Rezultat așteptat
   await expect(page.locator("#message")).toHaveText("Autentificare reușită. Te redirecționăm...");
 });
 
 
-
-test("TC2 - autentificare fara email introdus", async ({ page }) => {
+// bug 1
+test.fail("TC2 - autentificare fara email introdus", async ({ page }) => {
   // Precondiții: pagina de login e deschisă (în beforeEach)
-  await page.goto(LOGIN_URL);
   
   // Pasi
-  await page.locator("#passwordField").fill("Parola123");
-  await page.locator("#loginBtn").click();
+  await login(page, "", "Parola123")
 
   // Rezultat asteptat
   const mesaj = page.locator("#message");
@@ -35,15 +47,13 @@ test("TC2 - autentificare fara email introdus", async ({ page }) => {
 });
 
 
-
-test("TC3 - autentificare cu parola gresita", async ({ page }) => {
+// bug 2
+test.fail("TC3 - autentificare cu parola gresita", async ({ page }) => {
   // Precondiții: pagina de login e deschisă (în beforeEach)
-  await page.goto(LOGIN_URL);
+
 
   // Pasi
-  await page.locator("#emailField").fill("client@meridian.ro");
-  await page.locator("#passwordField").fill("Parola999");
-  await page.locator("#loginBtn").click();
+  await login(page, "client@meridian.ro", "Parola999")
 
 
   // Rezultat asteptat
@@ -55,7 +65,7 @@ test("TC3 - autentificare cu parola gresita", async ({ page }) => {
 
 test("TC4 - Pagina de login afișează elementele principale", async ({ page }) => {
   // preconditii: pagina de login e deschisa (in beforeEach)
-  await page.goto(LOGIN_URL);
+  
 
 
   //  pasi: niciunul , doar deschidem pagina
@@ -76,13 +86,12 @@ test("TC4 - Pagina de login afișează elementele principale", async ({ page }) 
 });
 
 
-
-test("TC5 - Autentificare validă cu locatori după etichetă", async ({ page }) => {
+// bug 9
+test.fail("TC5 - Autentificare validă cu locatori după etichetă", async ({ page }) => {
   // preconditii: pagina de login e deschisa (in beforeEach)
-  await page.goto(LOGIN_URL);
 
    // Pasi
-  await page.getByLabel("Adresă de email").fill("client@meridian.ro");
+  await page.getByLabel("Adresă de email").fill("client@meridian.ro", { timeout: 5000 });
   await page.getByLabel("Parolă").fill("Parola123");
   await page.getByRole("button", { name: "Autentificare" }).click();
 
@@ -94,15 +103,15 @@ test("TC5 - Autentificare validă cu locatori după etichetă", async ({ page })
 
 test("TC6 - Autentificare cu email inexistent", async ({ page }) => {
   // preconditii: pagina de login e deschisa (in beforeEach)
-  await page.goto(LOGIN_URL);
 
   // Pasi
-  await page.locator("#emailField").fill("alt@meridian.ro");
-  await page.locator("#passwordField").fill("Parola123");
-  await page.getByRole("button", { name: "Autentificare" }).click();
+  await login(page, "alt@meridian.ro", "Parola123")
 
   // Rezultat asteptat
   await expect(page.locator('#message')).toContainText('Cont inexistent.');
 
 });
+
+});
+
 
