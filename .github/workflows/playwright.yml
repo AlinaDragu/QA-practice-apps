@@ -19,7 +19,7 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: playwright-tests
       - name: Ruleaza testele
-        run: npx jest
+        run: npx playwright test
         working-directory: playwright-tests
       - name: Salvez raportul
         if: always()
