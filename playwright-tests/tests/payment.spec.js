@@ -42,8 +42,8 @@ test("TC2 - plata valida in RON", async ({ page }) => {
 
 });
 
-
-test("TC3 - dublu click pe 'Confirma plata' ", async ({ page }) => {
+// bug 4
+test.fail("TC3 - dublu click pe 'Confirma plata' ", async ({ page }) => {
     // preconditii:  pagina de plata e deschisa 
     await page.goto(PAYMENT_URL);
 
