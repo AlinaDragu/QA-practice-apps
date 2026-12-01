@@ -1,0 +1,29 @@
+name: Teste Playwright
+
+on: 
+  push:
+  workflow_dispatch:
+  
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarc codul
+        uses: actions/checkout@v4
+      - name: Instaleaza pachetele
+        run: npm ci
+        working-directory: playwright-tests
+      
+      - name: Instalez browserul
+        run: npx playwright install --with-deps chromium
+        working-directory: playwright-tests
+      - name: Ruleaza testele
+        run: npx playwright test
+        working-directory: playwright-tests
+      - name: Salvez raportul
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-playwright
+          path: playwright-tests/playwright-report/
