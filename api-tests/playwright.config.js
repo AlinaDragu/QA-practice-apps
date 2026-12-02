@@ -4,6 +4,10 @@ const { defineConfig } = require("@playwright/test");
 module.exports = defineConfig({
   testDir: "tests",
   reporter: [["list"], ["html", { open: "never" }]],
+  // Un singur worker: toate testele folosesc același server și aceleași date.
+  // POST /api/reset (în beforeEach) șterge datele și tokenurile, iar în paralel
+  // ar strica testele din alt fișier care rulează în același timp.
+  workers: 1,
   use: {
     // Adresa serverului, scrisă o singură dată. În teste scrii doar "/api/...".
     baseURL: "http://localhost:3000",
