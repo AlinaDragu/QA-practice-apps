@@ -53,3 +53,17 @@ test.fail("TC4 - email inexistent", async ({ request }) => {
     const body = await response.json();
     expect(body.eroare).toBe("Email sau parolă greșită.");
 });
+
+// bug 2
+test.fail("TC5 - raspunsul nu contine parola", async ({ request}) => {
+  // pasi
+  const response = await request.post("/api/login", {
+    data: { email: "client@meridian.ro", parola:"Parola123" },
+  });
+
+  // rezultat asteptat
+  expect(response.status()).toBe(200);
+  const body = await response.json();
+  expect(body.utilizator).not.toHaveProperty("parola");
+
+});

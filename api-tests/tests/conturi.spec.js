@@ -65,3 +65,35 @@ test("TC4 - un cont anume", async ({ request }) => {
     expect(body.sold).toBe(2500);
 
 });
+
+// bug 5
+test.fail("TC5 - contul altui client", async ({ request }) => {
+
+    // pasi
+    const token = await getToken(request);
+    const response = await request.get("/api/conturi/201", {
+        headers: { Authorization: `Bearer ${token}`},
+    }); 
+
+
+    // rezultat asteptat
+    expect(response.status()).toBe(403);
+    const body = await response.json();
+    expect(body.eroare).toBe("Nu ai acces la acest cont.");
+
+});
+
+
+test("TC6 - cont inexistent", async ({ request }) => {
+
+    // pasi 
+    const token = await getToken(request);
+    const response = await request.get("/api/conturi/999", {
+        headers: { Authorization: `Bearer ${token}`},
+    }); 
+
+    // rezultat asteptat
+    expect(response.status()).toBe(404);
+    const body = await response.json();
+    expect(body.eroare).toBe("Cont inexistent.");
+});
