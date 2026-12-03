@@ -118,14 +118,35 @@ test.describe("Transferuri", () => {
     });
   }
 
+  test("TC5 - aceeasi Idempotency-Key de doua ori", async ({ request }) => {
+    // bug 12
+    test.fail();
+    const token = await getToken(request);
+    const headers = { Authorization: `Bearer ${token}` , "Idempotency-Key": "test-1"};
+    const date = { contSursa: 101, ibanDestinatie: "RO66BACX0000001234567890", suma: 100};
 
+    // 1. primul transfer
+    const p1 = await request.post("/api/transferuri", { headers: headers, data: date});
+    expect(p1.status()).toBe(201);
+    const primul = await p1.json();
 
+    // 2. ACEEASI cerere, retrimisa
+    const p2 = await request.post("/api/transferuri", { headers: headers, data: date});
+    expect.soft(p2.status()).toBe(200);
+    const alDoilea = await p2.json();
+    expect.soft(alDoilea.id).toBe(primul.id);
 
+    // 3. soldul: banii trebuie luati o singura data
+    const cont101 = await request.get("/api/conturi/101", {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    const body101 = await cont101.json();
+    expect(body101.sold).toBe(2400);
 
-
-
-
+  })
 
 
 
 });
+
+

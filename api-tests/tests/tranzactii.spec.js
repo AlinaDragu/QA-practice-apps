@@ -10,6 +10,10 @@ async function getToken(request) {
 
 }
 
+test.beforeEach(async ({ request }) => {
+  await request.post("/api/reset");
+});
+
 test("TC1 - forma raspunsului", async ({ request }) => {
     // pasi
     const token = await getToken(request);
