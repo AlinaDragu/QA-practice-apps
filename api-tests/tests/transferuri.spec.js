@@ -88,6 +88,35 @@ test.describe("Transferuri", () => {
     expect(body101.sold).toBe(2500);
   });
 
+  // array date cu 6 obiecte
+  const date = [
+    { suma: -500, status: 400, mesaj: "Suma trebuie să fie un număr mai mare decât 0.", bug: 9 },
+    { suma: 0, status: 400, mesaj: "Suma trebuie să fie un număr mai mare decât 0.", bug: 9 },
+    { suma: 2499.99, status: 201, mesaj: null , bug: null },
+    { suma: 2500, status: 201, mesaj: null , bug: 10 },
+    { suma: 2500.01, status: 400, mesaj: "Fonduri insuficiente.", bug: null },
+    { suma: "abc", status: 400, mesaj: "Suma trebuie să fie un număr mai mare decât 0.", bug: 11 },
+
+  ];
+
+  for (const rand of date) {
+    test(`TC4 - suma ${rand.suma}`, async ({ request }) => {
+      test.fail(rand.bug !== null, `bug ${rand.bug}`);
+      // pasi
+      const token = await getToken(request);
+      const response = await request.post("/api/transferuri", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { contSursa: 101, ibanDestinatie: "RO66BACX0000001234567890", suma: rand.suma }
+      });
+
+      expect(response.status()).toBe(rand.status);
+
+      if (rand.mesaj) {
+        const body = await response.json();
+        expect(body.eroare).toBe(rand.mesaj);
+      }
+    });
+  }
 
 
 
