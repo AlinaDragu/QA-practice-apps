@@ -1,0 +1,25 @@
+name: Teste API in cod
+
+on: 
+  push:
+  workflow_dispatch:
+  
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarc codul
+        uses: actions/checkout@v4
+      - name: Instaleaza pachetele
+        run: npm ci
+        working-directory: api-tests
+      - name: Ruleaza testele
+        run: npx playwright test
+        working-directory: api-tests
+      - name: Salvez raportul
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-api-tests
+          path: api-tests/playwright-report/
