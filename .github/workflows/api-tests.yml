@@ -16,7 +16,7 @@ jobs:
         working-directory: api-tests
       - name: Ruleaza testele
         run: npx playwright test
-        working-directory: playwright-tests
+        working-directory: api-tests
       - name: Salvez raportul
         if: always()
         uses: actions/upload-artifact@v4
