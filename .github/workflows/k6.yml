@@ -1,0 +1,27 @@
+name: Teste k6
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarc codul
+        uses: actions/checkout@v4
+      - name: Pornesc serverul
+        run: node api/server.js &
+      - name: Astept serverul
+        run: sleep 2
+      - name: Instalez k6
+        uses: grafana/setup-k6-action@v1
+      - name: Rulez testul k6
+        run: k6 run --summary-export=k6-summary.json k6-tests/smoke.js
+      - name: Salvez raportul
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+           name: raport-k6
+           path: k6-summary.json
+        
