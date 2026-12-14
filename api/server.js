@@ -11,6 +11,10 @@ var http = require("http");
 var crypto = require("crypto");
 
 var PORT = Number(process.env.PORT) || 3000;
+// FIXES simulates a developer's build deployed to the test environment, e.g. FIXES=9,10.
+// Without it, every planted bug stays in place.
+var FIXES = String(process.env.FIXES || "").split(",").map(function (x) { return x.trim(); });
+function fixed(n) { return FIXES.indexOf(String(n)) !== -1; }
 var TOKEN_TTL_SECONDS = 900;
 
 var db;
@@ -252,7 +256,13 @@ function creeazaTransfer(ctx) {
   //         corrupts both balances; a numeric string like "100" is concatenated on the credit side
   // BUG 9: no check that suma > 0 — zero and negative amounts are accepted
   // BUG 10: >= instead of > — a transfer of exactly the full balance is refused
-  if (suma >= cont.sold) return send(ctx.res, 400, { eroare: "Fonduri insuficiente." });
+  // FIXES=9 is an incomplete fix on purpose: negative amounts are refused, zero still goes through
+  if (fixed(9) && suma < 0) {
+    return send(ctx.res, 400, { eroare: "Suma trebuie să fie un număr mai mare decât 0." });
+  }
+  if (fixed(10) ? suma > cont.sold : suma >= cont.sold) {
+    return send(ctx.res, 400, { eroare: "Fonduri insuficiente." });
+  }
 
   cont.sold = round2(cont.sold - suma);
   var descriere = typeof body.descriere === "string" ? body.descriere : "";
