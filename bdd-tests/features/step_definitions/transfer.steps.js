@@ -90,7 +90,7 @@ Given("Ion Ionescu's account {int} has a balance of {float} RON", async function
 //         then {float} -> {amount} in the two "she transfers" steps
 
 
-Before(async function(){
+Before({ tags: "not @ui" }, async function(){
   await fetch(BASE_URL + "/api/reset",{
     method: "POST",
   })
