@@ -1,0 +1,32 @@
+name: Teste BDD
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  bdd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descarc codul
+        uses: actions/checkout@v4
+      - name: Pornesc serverul
+        run: node api/server.js &
+      - name: Astept serverul
+        run: sleep 2
+      - name: Instaleaza pachetele
+        run: npm ci
+        working-directory: bdd-tests
+      - name: Instalez browserul
+        run: npx playwright install --with-deps chromium
+        working-directory: bdd-tests
+      - name: Ruleaza testele
+        run: npx cucumber-js --tags "not @known-bug" --format html:cucumber-report.html
+        working-directory: bdd-tests
+      - name: Salvez raportul
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-bdd
+          path: bdd-tests/cucumber-report.html
+        
