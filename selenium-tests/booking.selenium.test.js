@@ -96,12 +96,14 @@ test.failing("TC4 - anularea de doua ori nu dubleaza 'Totalul rambursat' ", asyn
 
 });
 
+// bug 1 - rezervare de 0 nopti e acceptata 
 test.failing("TC5 - o rezervare de 0 nopti e respinsa", async () => {
   // preconditii: pagina e deschisa cu valorile implicite: Standard, 2 adulti, check-in 18.12.2026
   // in "rezervarile mele" sunt 3 rezervari
 
   // pasi
-  await driver.findElement(By.id("checkOut")).sendKeys("18122026");
+  await driver.findElement(By.id("checkIn")).sendKeys("12122026");
+  await driver.findElement(By.id("checkOut")).sendKeys("12122026");
   await driver.findElement(By.id("name")).sendKeys("AnaMaria");
   await driver.findElement(By.id("email")).sendKeys("ana.maria12@yahoo.com");
   await driver.findElement(By.id("phone")).sendKeys("0734543756");
