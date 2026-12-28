@@ -78,3 +78,38 @@ test.failing("TC3 - anularea la exact 2 zile", async () => {
   const rambursat = await driver.findElement(By.id("refundTotal")).getText();
   expect(rambursat).toBe("680,00 RON");
 });
+
+// bug 11 - anularea de doua ori dubleaza 'totalul rambursat'
+test.failing("TC4 - anularea de doua ori nu dubleaza 'Totalul rambursat' ", async () => {
+  // preconditii: pagina e deschisa: "azi" e joi, 10.12.2026
+  // rezervarea RZ-1004 (Standard, 05.01-08.01.2027, totalul 865,00 RON) e confirmata
+  // "totalul rambursat" este 0,00 RON
+
+  // pasi
+  await driver.findElement(By.css("button[data-id='RZ-1004']")).click();
+  await driver.findElement(By.css("button[data-id='RZ-1004']")).click();
+
+  // rezultat asteptat
+  const ramburs = await driver.findElement(By.id("refundTotal")).getText();
+  expect(ramburs).toBe("865,00 RON");
+
+
+});
+
+test.failing("TC5 - o rezervare de 0 nopti e respinsa", async () => {
+  // preconditii: pagina e deschisa cu valorile implicite: Standard, 2 adulti, check-in 18.12.2026
+  // in "rezervarile mele" sunt 3 rezervari
+
+  // pasi
+  await driver.findElement(By.id("checkOut")).sendKeys("18122026");
+  await driver.findElement(By.id("name")).sendKeys("AnaMaria");
+  await driver.findElement(By.id("email")).sendKeys("ana.maria12@yahoo.com");
+  await driver.findElement(By.id("phone")).sendKeys("0734543756");
+  await driver.findElement(By.id("bookBtn")).click();
+
+  // rezultat asteptat
+  await driver.sleep(1500);
+  const rezervarileMele = await driver.findElements(By.css("#bookingList li"));
+  expect(rezervarileMele.length).toBe(3);
+
+});
