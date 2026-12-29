@@ -134,7 +134,7 @@ test.failing("TC6 - micul dejun bifat apare imediat in rezumat", async () => {
 
 // bug 12 - emailul 'ana@' nu e respins
 test.failing("TC7 - emailul 'ana@' e respins", async () => {
-  // preconditii: paginae descisa cu valorile implicite: Standard, 2 adulti, check-in 18.12.2026,
+  // preconditii: pagina e deschisa cu valorile implicite: Standard, 2 adulti, check-in 18.12.2026,
   // check-out 20.12.2026
   // sub campul "Email" nu apare niciun mesaj
 
