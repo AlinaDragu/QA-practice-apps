@@ -49,23 +49,24 @@ test.failing("TC1 - pretul camerei pentru un weekend (vineri + sambata)", async 
     expect(pret).toBe("720,00 RON");
 });
 
-// bug 17 – „Rezervă” nu se dezactivează, dublu-click = două rezervări
-test.failing("TC2 - dublu click pe Rezerva creeaza o singura rezervare", async () => {
-    // preconditii: pagina e deschisa cu valorile implicite : Standard, 
-    // 2 adulți, check-in 18.12.2026 (vineri), check-out 20.12.2026.
+// bug 17 - dublu click pe rezerva creeaza mai multe rezervari
+test.failing("TC2 - dublu click pe 'Rezerva' creeaza o singura rezervare", async () => {
+  // preconditii: pagina e deschisa cu valorile implicite: Standard, 2 adulti, 0 copii, check-in 18.12.2026,
+  // check-out 20.12.2026
+  // In "Rezervarile mele" sunt 3 rezervari
 
-    //pasi
-    await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
-    
-    await driver.findElement(By.id("bookBtn")).click();
-    await driver.findElement(By.id("bookBtn")).click();
+  // pasi
+  await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+  await driver.findElement(By.id("bookBtn")).click();
+  await driver.findElement(By.id("bookBtn")).click();
 
-    //rezultat asteptat
-    const mesaj = await driver.findElement(By.id("msg"));
-    await driver.wait(until.elementTextContains(mesaj, "confirmată"), 5000);
-    await driver.sleep(500);
-    const rezervari = await driver.findElements(By.css("#bookingList li"));
-    expect(rezervari.length).toBe(4);
+  // rezultat asteptat
+  const mesaj = await driver.findElement(By.id("msg"));
+  await driver.wait(until.elementTextContains(mesaj,"confirmată"),5000);
+  await driver.sleep(500);
+  const rezervari = await driver.findElements(By.css("#bookingList li"));
+  expect(rezervari.length).toBe(4);
+
 });
 
 // bug 10 – anularea cu exact 2 zile înainte păstrează prima noapte
@@ -188,4 +189,4 @@ test.failing.each([
   // rezultat asteptat
   const mesajA = await driver.findElement(By.id(idMesaj)).getText();
   expect(mesajA).toBe(mesajAsteptat);
-})
+});
