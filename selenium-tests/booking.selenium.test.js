@@ -115,3 +115,36 @@ test.failing("TC5 - o rezervare de 0 nopti e respinsa", async () => {
   expect(rezervarileMele.length).toBe(3);
 
 });
+
+//bug 13 - micul dejun nu apare in rezumat
+test.failing("TC6 - micul dejun bifat apare imediat in rezumat", async () => {
+  // preconditii: pagina e deschisa cu valorile implicite: Standard, 2adulti, 0 copii, check-in 18.12.2026,
+  // check-out 20.12.2026
+  // "Mic dejun inclus" nebifat, iar in rezumat randul "Mic dejun" arata 0,00 RON
+
+
+  // pasi
+  await driver.findElement(By.id("breakfast")).click();
+
+  // rezultat asteptat
+  const micDejun = await driver.findElement(By.id("sBreakfast")).getText();
+  expect(micDejun).toBe("160,00 RON");
+
+});
+
+// bug 12 - emailul 'ana@' nu e respins
+test.failing("TC7 - emailul 'ana@' e respins", async () => {
+  // preconditii: paginae descisa cu valorile implicite: Standard, 2 adulti, check-in 18.12.2026,
+  // check-out 20.12.2026
+  // sub campul "Email" nu apare niciun mesaj
+
+  // pasi
+  await driver.findElement(By.id("name")).sendKeys("AnaMaria");
+  await driver.findElement(By.id("email")).sendKeys("ana@");
+  await driver.findElement(By.id("phone")).sendKeys("0734543756");
+  await driver.findElement(By.id("bookBtn")).click();
+
+  // rezultat asteptat
+  const mesajAlert = await driver.findElement(By.id("errEmail")).getText();
+  expect(mesajAlert).toBe("Introdu o adresă de email validă.");
+});
