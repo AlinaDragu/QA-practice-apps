@@ -33,6 +33,12 @@ beforeEach(async () => {
   await driver.get(BOOKING_URL);
 });
 
+async function completeazaContact(nume, email, telefon){
+  await driver.findElement(By.id("name")).sendKeys(nume);
+  await driver.findElement(By.id("email")).sendKeys(email);
+  await driver.findElement(By.id("phone")).sendKeys(telefon);
+};
+
 // bug 2 – suprataxa de weekend pusă pe sâmbătă + duminică, nu vineri + sâmbătă
 test.failing("TC1 - pretul camerei pentru un weekend (vineri + sambata)", async () => {
     // preconditii: pagina e deschisa cu valorile implicite : Standard, 
@@ -49,9 +55,8 @@ test.failing("TC2 - dublu click pe Rezerva creeaza o singura rezervare", async (
     // 2 adulți, check-in 18.12.2026 (vineri), check-out 20.12.2026.
 
     //pasi
-    await driver.findElement(By.id("name")).sendKeys("AnaMaria");
-    await driver.findElement(By.id("email")).sendKeys("ana.maria12@yahoo.com");
-    await driver.findElement(By.id("phone")).sendKeys("0734543756");
+    await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+    
     await driver.findElement(By.id("bookBtn")).click();
     await driver.findElement(By.id("bookBtn")).click();
 
@@ -104,9 +109,7 @@ test.failing("TC5 - o rezervare de 0 nopti e respinsa", async () => {
   // pasi
   await driver.findElement(By.id("checkIn")).sendKeys("12122026");
   await driver.findElement(By.id("checkOut")).sendKeys("12122026");
-  await driver.findElement(By.id("name")).sendKeys("AnaMaria");
-  await driver.findElement(By.id("email")).sendKeys("ana.maria12@yahoo.com");
-  await driver.findElement(By.id("phone")).sendKeys("0734543756");
+  await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
   await driver.findElement(By.id("bookBtn")).click();
 
   // rezultat asteptat
@@ -139,12 +142,50 @@ test.failing("TC7 - emailul 'ana@' e respins", async () => {
   // sub campul "Email" nu apare niciun mesaj
 
   // pasi
-  await driver.findElement(By.id("name")).sendKeys("AnaMaria");
-  await driver.findElement(By.id("email")).sendKeys("ana@");
-  await driver.findElement(By.id("phone")).sendKeys("0734543756");
+  await completeazaContact("AnaMaria", "ana@", "0734543756");
   await driver.findElement(By.id("bookBtn")).click();
 
   // rezultat asteptat
   const mesajAlert = await driver.findElement(By.id("errEmail")).getText();
   expect(mesajAlert).toBe("Introdu o adresă de email validă.");
 });
+
+
+test.each([
+  // [caz, nume, email, telefon , idMesaj, mesajAsteptat]
+  ["email fara @", "AnaMaria", "ana", "0734543756", "errEmail", "Introdu o adresă de email validă."],
+  ["email gol", "AnaMaria", "", "0734543756", "errEmail", "Introdu o adresă de email validă."],
+  ["telefon cu 11 cifre", "AnaMaria", "ana.maria12@yahoo.com", "07345437561", "errPhone", "Telefonul trebuie să fie de forma 07xxxxxxxx."],
+  ["nume cu 1 caracter", "A", "ana.maria12@yahoo.com", "0734543756", "errName", "Numele trebuie să aibă între 2 și 50 de caractere."],
+  ["nume cu 51 de caractere", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "ana.maria12@yahoo.com", "0734543756", "errName", "Numele trebuie să aibă între 2 și 50 de caractere."]
+
+])("TC8 - %s e respins", async (caz, nume, email, telefon, idMesaj, mesajAsteptat) => {
+  // preconditii: pagina e deschisa cu valorile implicite
+  // sub campurile de contact nu apare niciun mesaj
+
+  // pasi
+  await completeazaContact(nume, email, telefon);
+  await driver.findElement(By.id("bookBtn")).click();
+
+  // rezultat asteptat
+  const mesajA = await driver.findElement(By.id(idMesaj)).getText();
+  expect(mesajA).toBe(mesajAsteptat);
+});
+
+
+// bug 19 -  telefon cu 9 cifre acceptat
+test.failing.each([
+  ["telefon cu 9 cifre", "AnaMaria", "ana.maria12@yahoo.com", "073454375", "errPhone", "Telefonul trebuie să fie de forma 07xxxxxxxx."]
+
+])("TC9 - %s e respins", async (caz, nume, email, telefon,idMesaj,mesajAsteptat) => {
+  // preconditii: pagina e deschisa cu valorile implicite
+  // sub campurile de contact nu apare niciun mesaj
+
+  // pasi
+  await completeazaContact(nume, email, telefon);
+  await driver.findElement(By.id("bookBtn")).click();
+
+  // rezultat asteptat
+  const mesajA = await driver.findElement(By.id(idMesaj)).getText();
+  expect(mesajA).toBe(mesajAsteptat);
+})
