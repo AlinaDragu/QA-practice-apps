@@ -3,12 +3,14 @@ const fs = require("fs");
 const { pathToFileURL } = require("url");
 const { Builder, By, until, Select , Key} = require("selenium-webdriver");
 const chrome = require("selenium-webdriver/chrome");
+const PaginaRezervare = require("./pages/PaginaRezervare");
 
 // Legătura cu pagina testată: ../register/index.html, relativ la acest fișier
 const BOOKING_URL = pathToFileURL(path.resolve(__dirname, "../booking/index.html")).href;
 const BRAVE = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser";
 
 let driver;
+let pagina;
 
 beforeAll(async () => {
   const optiuni = new chrome.Options();
@@ -23,6 +25,7 @@ beforeAll(async () => {
   // Ca să-l vezi, pune HEADED=1 în fața comenzii: HEADED=1 npx jest register
   if (!process.env.HEADED) optiuni.addArguments("--headless=new");
   driver = await new Builder().forBrowser("chrome").setChromeOptions(optiuni).build();
+  pagina = new PaginaRezervare(driver);
 });
 
 afterAll(async () => {
@@ -33,19 +36,13 @@ beforeEach(async () => {
   await driver.get(BOOKING_URL);
 });
 
-async function completeazaContact(nume, email, telefon){
-  await driver.findElement(By.id("name")).sendKeys(nume);
-  await driver.findElement(By.id("email")).sendKeys(email);
-  await driver.findElement(By.id("phone")).sendKeys(telefon);
-};
-
 // bug 2 – suprataxa de weekend pusă pe sâmbătă + duminică, nu vineri + sâmbătă
 test.failing("TC1 - pretul camerei pentru un weekend (vineri + sambata)", async () => {
     // preconditii: pagina e deschisa cu valorile implicite : Standard, 
     // 2 adulți, check-in 18.12.2026 (vineri), check-out 20.12.2026.
 
     // rezultat asteteptat:
-    pret = await driver.findElement(By.id("sRoom")).getText();
+    const pret = await pagina.pretCamera();
     expect(pret).toBe("720,00 RON");
 });
 
@@ -56,16 +53,16 @@ test.failing("TC2 - dublu click pe 'Rezerva' creeaza o singura rezervare", async
   // In "Rezervarile mele" sunt 3 rezervari
 
   // pasi
-  await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
-  await driver.findElement(By.id("bookBtn")).click();
-  await driver.findElement(By.id("bookBtn")).click();
+  await pagina.completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+  await pagina.apasaRezerva();
+  await pagina.apasaRezerva();
 
   // rezultat asteptat
   const mesaj = await driver.findElement(By.id("msg"));
   await driver.wait(until.elementTextContains(mesaj,"confirmată"),5000);
   await driver.sleep(500);
-  const rezervari = await driver.findElements(By.css("#bookingList li"));
-  expect(rezervari.length).toBe(4);
+  const rezervari = await pagina.numarRezervari();
+  expect(rezervari).toBe(4);
 
 });
 
@@ -76,12 +73,12 @@ test.failing("TC3 - anularea la exact 2 zile", async () => {
 
   // pasi 
   
-  await driver.findElement(By.css("button[data-id='RZ-1002']")).click();
+  await pagina.anuleaza("RZ-1002")
 
   // rezultat asteptat
   const mesaj = await driver.findElement(By.id("msg"));
   await driver.wait(until.elementTextContains(mesaj, "Rezervarea RZ-1002 a fost anulată."), 5000);
-  const rambursat = await driver.findElement(By.id("refundTotal")).getText();
+  const rambursat = await pagina.totalRambursat();
   expect(rambursat).toBe("680,00 RON");
 });
 
@@ -92,11 +89,11 @@ test.failing("TC4 - anularea de doua ori nu dubleaza 'Totalul rambursat' ", asyn
   // "totalul rambursat" este 0,00 RON
 
   // pasi
-  await driver.findElement(By.css("button[data-id='RZ-1004']")).click();
-  await driver.findElement(By.css("button[data-id='RZ-1004']")).click();
+  await pagina.anuleaza("RZ-1004")
+  await pagina.anuleaza("RZ-1004")
 
   // rezultat asteptat
-  const ramburs = await driver.findElement(By.id("refundTotal")).getText();
+  const ramburs = await pagina.totalRambursat();
   expect(ramburs).toBe("865,00 RON");
 
 
@@ -108,15 +105,14 @@ test.failing("TC5 - o rezervare de 0 nopti e respinsa", async () => {
   // in "rezervarile mele" sunt 3 rezervari
 
   // pasi
-  await driver.findElement(By.id("checkIn")).sendKeys("12122026");
-  await driver.findElement(By.id("checkOut")).sendKeys("12122026");
-  await completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
-  await driver.findElement(By.id("bookBtn")).click();
+  await pagina.alegeDate("12122026", "12122026");
+  await pagina.completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+  await pagina.apasaRezerva();
 
   // rezultat asteptat
   await driver.sleep(1500);
-  const rezervarileMele = await driver.findElements(By.css("#bookingList li"));
-  expect(rezervarileMele.length).toBe(3);
+  const rezervarileMele = await pagina.numarRezervari();
+  expect(rezervarileMele).toBe(3);
 
 });
 
@@ -128,10 +124,10 @@ test.failing("TC6 - micul dejun bifat apare imediat in rezumat", async () => {
 
 
   // pasi
-  await driver.findElement(By.id("breakfast")).click();
+  await pagina.bifeazaMicDejun();
 
   // rezultat asteptat
-  const micDejun = await driver.findElement(By.id("sBreakfast")).getText();
+  const micDejun = await pagina.pretMicDejun();
   expect(micDejun).toBe("160,00 RON");
 
 });
@@ -143,11 +139,11 @@ test.failing("TC7 - emailul 'ana@' e respins", async () => {
   // sub campul "Email" nu apare niciun mesaj
 
   // pasi
-  await completeazaContact("AnaMaria", "ana@", "0734543756");
-  await driver.findElement(By.id("bookBtn")).click();
+  await pagina.completeazaContact("AnaMaria", "ana@", "0734543756");
+  await pagina.apasaRezerva();
 
   // rezultat asteptat
-  const mesajAlert = await driver.findElement(By.id("errEmail")).getText();
+  const mesajAlert = await pagina.mesajEroare("errEmail");
   expect(mesajAlert).toBe("Introdu o adresă de email validă.");
 });
 
@@ -165,11 +161,11 @@ test.each([
   // sub campurile de contact nu apare niciun mesaj
 
   // pasi
-  await completeazaContact(nume, email, telefon);
-  await driver.findElement(By.id("bookBtn")).click();
+  await pagina.completeazaContact(nume, email, telefon);
+  await pagina.apasaRezerva();
 
   // rezultat asteptat
-  const mesajA = await driver.findElement(By.id(idMesaj)).getText();
+  const mesajA = await pagina.mesajEroare(idMesaj);
   expect(mesajA).toBe(mesajAsteptat);
 });
 
@@ -183,10 +179,39 @@ test.failing.each([
   // sub campurile de contact nu apare niciun mesaj
 
   // pasi
-  await completeazaContact(nume, email, telefon);
-  await driver.findElement(By.id("bookBtn")).click();
+  await pagina.completeazaContact(nume, email, telefon);
+  await pagina.apasaRezerva();
 
   // rezultat asteptat
-  const mesajA = await driver.findElement(By.id(idMesaj)).getText();
+  const mesajA = await pagina.mesajEroare(idMesaj);
   expect(mesajA).toBe(mesajAsteptat);
+});
+
+
+test("TC10 - Deluxe cu 5 persoane e respinsa", async () => {
+  // preconditii: pagina deschisă, cu datele implicite (18.12–20.12.2026)
+
+  // pasi
+  await pagina.alegeCamera("deluxe");
+  await pagina.alegePersoane("2", "3");
+  await pagina.completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+  await pagina.apasaRezerva();
+
+  // rezultat asteptat
+  const mesajAlert = await pagina.mesajEroare("errGuests");
+  expect(mesajAlert).toBe("Camera Deluxe: maxim 4 persoane.");
+});
+
+// bug 8 - camera Standard accepta 3 adulti
+test.failing("TC11 - Standard cu 3 adulti e respinsa", async () => {
+  // preconditii: pagina e deschisa cu valorile implicite
+
+  // pasi
+  await pagina.alegePersoane("3", "0");
+  await pagina.completeazaContact("AnaMaria", "ana.maria12@yahoo.com", "0734543756");
+  await pagina.apasaRezerva();
+
+  // rezultat asteptat
+  const mesajAlert = await pagina.mesajEroare("errGuests");
+  expect(mesajAlert).toBe("Camera Standard: maxim 2 adulți și 3 persoane în total.");
 });
